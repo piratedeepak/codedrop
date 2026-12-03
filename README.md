@@ -1,5 +1,7 @@
 # CodeDrop
 
+[![CI](https://github.com/piratedeepak/codedrop/actions/workflows/ci.yml/badge.svg)](https://github.com/piratedeepak/codedrop/actions/workflows/ci.yml) [![CodeQL](https://github.com/piratedeepak/codedrop/actions/workflows/codeql.yml/badge.svg)](https://github.com/piratedeepak/codedrop/actions/workflows/codeql.yml) [![Release](https://img.shields.io/github/v/release/piratedeepak/codedrop)](https://github.com/piratedeepak/codedrop/releases/latest)
+
 **Fill SMS verification codes in Chrome, the way Safari does.**
 
 Your iPhone already forwards text messages to your Mac. Safari can fill the codes from

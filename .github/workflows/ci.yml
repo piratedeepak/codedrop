@@ -8,25 +8,42 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   agent:
+    name: Agent (Swift)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+      - name: Build (debug)
         working-directory: agent
         run: swift build
       - name: Test
         working-directory: agent
         run: swift test
+      - name: Build (release)
+        working-directory: agent
+        run: swift build -c release
 
   extension:
+    name: Extension and scripts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Syntax check
+      - name: JavaScript syntax
+        run: for f in extension/*.js; do node --check "$f"; done
+      - name: Manifest
         run: |
-          for f in extension/*.js; do node --check "$f"; done
           python3 -m json.tool extension/manifest.json > /dev/null
-      - name: Shell scripts
-        run: bash -n scripts/install.sh && bash -n scripts/uninstall.sh
+          python3 - <<'PY'
+          import json, re
+          m = json.load(open("extension/manifest.json"))
+          assert re.fullmatch(r"\d+\.\d+\.\d+", m["version"]), m["version"]
+          assert set(m["permissions"]) <= {"nativeMessaging", "storage", "alarms"}, m["permissions"]
+          print("manifest", m["version"], "permissions", m["permissions"])
+          PY
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh

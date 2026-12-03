@@ -42,3 +42,11 @@ Reading real messages (`codedrop scan` / `watch`) needs Full Disk Access for you
 
 Be kind and constructive. This project follows the
 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
+
+## Releasing (maintainers)
+
+1. Bump `version` in `extension/manifest.json` (and `AgentProtocol.version` if the agent changed).
+2. Commit, then tag and push: `git tag -a v0.2.0 -m "CodeDrop 0.2.0" && git push origin v0.2.0`.
+3. The **Release** workflow checks the tag matches the manifest, runs the tests, and attaches
+   the extension zip and `SHA256SUMS.txt` to the GitHub release (creating it with generated
+   notes if needed). Edit the notes on GitHub afterwards.
