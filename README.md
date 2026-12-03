@@ -8,6 +8,8 @@ Your iPhone already forwards text messages to your Mac. Safari can fill the code
 them, but Chrome can't. CodeDrop adds that to Chrome (and Brave, Edge and Arc). Everything
 runs locally on your Mac, and nothing fills without your click.
 
+📖 **The story behind it:** [I Gave Chrome Safari's Best Little Feature: One-Tap SMS Codes](https://medium.com/@piratedeepak/i-gave-chrome-safaris-best-little-feature-one-tap-sms-codes-735389c777d7) (Medium)
+
 > **Status: early development (v0.1).** All the parts work end to end on a test machine. Expect
 > rough edges, and please report codes it misses. See [the plan](docs/PLAN.md).
 
