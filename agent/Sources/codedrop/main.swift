@@ -8,8 +8,14 @@ Usage:
   codedrop extract "<message text>"   Print the code found in one message
   codedrop scan [--minutes N]         Print codes from the last N minutes of Messages (default 10)
   codedrop watch                      Print new codes as they arrive
+  codedrop agent                      Run the background agent (started by launchd after install)
+  codedrop status                     Ask the running agent whether it can read Messages
+  codedrop list                       Print the codes the agent currently holds
 
-Reading Messages needs Full Disk Access for the app running this command.
+Reading Messages needs Full Disk Access for the app running this command
+(for the agent: the installed codedrop binary itself).
+
+Chrome starts this binary as a native messaging host, passing the extension origin as the argument.
 """
 
 let arguments = Array(CommandLine.arguments.dropFirst())
@@ -29,8 +35,42 @@ func printCodes(from messages: [ChatMessage]) {
     }
 }
 
+// Chrome launches native hosts with the calling extension's origin as the first argument.
+if let first = arguments.first, first.hasPrefix("chrome-extension://") || first == "--host" {
+    exit(NativeHost.run())
+}
+
+func timeString(_ millis: Int64) -> String {
+    DateFormatter.localizedString(from: Date(timeIntervalSince1970: Double(millis) / 1000), dateStyle: .none, timeStyle: .medium)
+}
+
 do {
     switch arguments.first {
+    case "agent":
+        let agent = Agent()
+        let listener = try agent.listen()
+        FileHandle.standardError.write(Data("codedrop agent \(AgentProtocol.version) listening on \(AgentProtocol.socketPath)\n".utf8))
+        agent.start()
+        agent.acceptLoop(listener)
+
+    case "status":
+        let response = try AgentClient().send(.init(op: "status"))
+        print("agent \(response.agentVersion ?? "?") running")
+        if response.canReadMessages == true {
+            print("reading Messages: yes")
+        } else {
+            print("reading Messages: no (\(response.error ?? "unknown error"))")
+            exit(2)
+        }
+
+    case "list":
+        let codes = try AgentClient().send(.init(op: "list")).codes ?? []
+        if codes.isEmpty { print("no codes") }
+        for item in codes {
+            let code = ExtractedCode(code: item.code, domain: item.domain, isTransaction: item.isTransaction, amount: item.amount)
+            print("\(timeString(item.receivedAt))  \(item.sender ?? "unknown")  \(describe(code))")
+        }
+
     case "extract":
         guard arguments.count >= 2 else { print(usage); exit(64) }
         if let code = CodeExtractor.extract(from: arguments[1...].joined(separator: " ")) {
@@ -61,6 +101,9 @@ do {
         print(usage)
         exit(arguments.isEmpty ? 0 : 64)
     }
+} catch let error as SocketError {
+    FileHandle.standardError.write(Data("error: the CodeDrop agent isn't running (\(error)). Run scripts/install.sh, or `codedrop agent` to start it in this terminal.\n".utf8))
+    exit(1)
 } catch {
     FileHandle.standardError.write(Data("error: \(error)\n".utf8))
     exit(1)

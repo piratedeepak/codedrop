@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "CodeDrop",
+  "version": "0.1.0",
+  "description": "Fill SMS verification codes from your Mac's Messages, the way Safari does. Local only.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs2NrtIvMXPzpgIzM9sGYyZJA2i6RJpvCriXCtBl6mw0FF9L59xVa2GI4xAEjmMnjpQ/RS+KbE7xxB3IahpFQY1EkMC+MRneVmCb8X/uWt3yAWE82JmHlogECh8sgbSn3LpUgMplsZkmiR7LkdbrxK/jDKOmijASc1f6B39YztydLmeua82VjVgjh/Yp4ZA/8VZByMJPELKZBuFWbAY40F50CF5uAmJI13dmVhgfrSYjYg7QOLkZiBM1xuVw6lxX9SVsxNTf4xNH42syNukCA0HvNimAT+DqRFR4pzK6mv65ojbSL5Y5tSUNR/myTl8yK6rjhVcfNdPZc5B85tKpOfwIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["nativeMessaging", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "CodeDrop" },
+  "commands": {
+    "fill-code": {
+      "suggested_key": { "default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y" },
+      "description": "Fill the latest verification code into the focused field"
+    }
+  }
+}

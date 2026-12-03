@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeDrop field test page</title>
+<style>
+  body { font: 14px -apple-system, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  fieldset { margin: 0 0 14px; border: 1px solid #ddd; border-radius: 8px; }
+  legend { font-weight: 600; }
+  .boxes input { width: 2em; text-align: center; font-size: 18px; }
+  .neg legend::after { content: " (must NOT get a chip)"; color: #b3261e; font-weight: 400; }
+</style>
+</head>
+<body>
+<h1>CodeDrop field patterns</h1>
+<p>With the extension installed, focus each field: positives show the chip, negatives don't.
+Open with <code>?harness</code> to test without the extension (uses a fake code 482913).</p>
+
+<fieldset data-expect="yes"><legend>1. autocomplete="one-time-code"</legend>
+  <input id="f1" autocomplete="one-time-code" inputmode="numeric"></fieldset>
+<fieldset data-expect="yes"><legend>2. name="otp" maxlength=6</legend>
+  <input id="f2" name="otp" maxlength="6"></fieldset>
+<fieldset data-expect="yes"><legend>3. &lt;label for&gt; "Verification code"</legend>
+  <label for="f3">Verification code</label> <input id="f3" name="field3"></fieldset>
+<fieldset data-expect="yes"><legend>4. aria-label only</legend>
+  <input id="f4" aria-label="Enter the 6-digit code we sent you"></fieldset>
+<fieldset data-expect="yes" class="boxes"><legend>5. Six split boxes</legend>
+  <div id="f5"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div></fieldset>
+<fieldset data-expect="yes"><legend>6. type=tel, placeholder "Enter OTP"</legend>
+  <input id="f6" type="tel" placeholder="Enter OTP"></fieldset>
+<fieldset data-expect="yes"><legend>7. type=password name="pin" placeholder="OTP"</legend>
+  <input id="f7" type="password" name="pin" placeholder="OTP" maxlength="6"></fieldset>
+<fieldset data-expect="yes"><legend>8. Controlled input (React-style value tracking)</legend>
+  <input id="f8" name="code" placeholder="Security code"> <span id="f8state">state: ""</span></fieldset>
+
+<fieldset data-expect="no" class="neg"><legend>9. Mobile number</legend>
+  <input id="n1" type="tel" name="mobile" placeholder="Mobile number"></fieldset>
+<fieldset data-expect="no" class="neg"><legend>10. Email</legend>
+  <input id="n2" type="email" autocomplete="email" placeholder="Email"></fieldset>
+<fieldset data-expect="no" class="neg"><legend>11. Promo code</legend>
+  <input id="n3" name="promo_code" placeholder="Promo code"></fieldset>
+<fieldset data-expect="no" class="neg"><legend>12. Search</legend>
+  <input id="n4" type="search" placeholder="Search codes"></fieldset>
+
+<script>
+  // Emulates React: the framework's state only updates if it sees a value change through its own tracker.
+  const f8 = document.getElementById("f8");
+  let tracked = "";
+  Object.defineProperty(f8, "value", {
+    get() { return Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").get.call(this); },
+    set(v) { tracked = v; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(this, v); },
+  });
+  f8.addEventListener("input", () => {
+    const real = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").get.call(f8);
+    if (real !== tracked) { tracked = real; document.getElementById("f8state").textContent = `state: "${real}"`; }
+  });
+
+  if (location.search.includes("harness")) {
+    globalThis.chrome = { runtime: {
+      sendMessage: async (m) => m.type === "getCode"
+        ? { id: "test", code: "482913", sender: "AD-TEST", ageSeconds: 4, isTransaction: false } : true,
+      onMessage: { addListener() {} },
+    } };
+    const s = document.createElement("script");
+    s.src = "../content.js";
+    document.body.appendChild(s);
+  }
+</script>
+</body>
+</html>

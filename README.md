@@ -6,8 +6,8 @@ Your iPhone already forwards text messages to your Mac. Safari can fill the code
 them, but Chrome can't. CodeDrop adds that to Chrome (and Brave, Edge and Arc). Everything
 runs locally on your Mac, and nothing fills without your click.
 
-> **Status: early development.** The code extractor and Messages reader work. The background
-> agent and Chrome extension are in progress; see [the plan](docs/PLAN.md).
+> **Status: early development (v0.1).** All the parts work end to end on a test machine. Expect
+> rough edges, and please report codes it misses. See [the plan](docs/PLAN.md).
 
 ## How it works
 
@@ -45,40 +45,63 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 - Xcode command-line tools (Swift 6) to build.
 - Chrome, Brave, Edge or Arc.
 
-## Try the code reader (today)
+## Install
 
 ```bash
-cd agent
-swift build -c release
-.build/release/codedrop extract "G-482913 is your Google verification code."
+git clone https://github.com/piratedeepak/codedrop.git
+cd codedrop
+./scripts/install.sh
 ```
 
-To read your real messages, give the app you run it from (for example Terminal) **Full Disk
-Access** in System Settings → Privacy & Security → Full Disk Access, then:
+The installer builds the agent, installs it in `~/Library/Application Support/CodeDrop`, starts
+it with launchd and registers it with every Chromium browser it finds. Nothing needs `sudo`.
+Then:
+
+1. **Give the agent Full Disk Access** (it needs this to read Messages): System Settings →
+   Privacy & Security → Full Disk Access → **+** → press ⌘⇧G and paste
+   `~/Library/Application Support/CodeDrop/bin/codedrop`.
+2. **Load the extension:** open `chrome://extensions`, turn on Developer mode, click **Load
+   unpacked** and choose the `extension` folder.
+3. **Check:** `~/Library/Application\ Support/CodeDrop/bin/codedrop status` should say
+   `reading Messages: yes`.
+
+Now focus a verification-code field: when a code arrives, a **Fill 482913** chip appears under it.
+<kbd>⌘⇧Y</kbd> fills the focused field, and the toolbar popup lists recent codes with a Copy
+button.
+
+To remove everything: `./scripts/uninstall.sh`.
+
+## Command line
 
 ```bash
-.build/release/codedrop watch
+codedrop extract "G-482913 is your Google verification code."   # test the extractor
+codedrop status                                                  # is the agent reading Messages?
+codedrop list                                                    # codes the agent holds now
+codedrop watch                                                   # print codes as they arrive*
 ```
 
-Send yourself a code (for example, log in somewhere with SMS 2FA) and it appears within a second.
+\*`watch` and `scan` read Messages directly, so the terminal app needs Full Disk Access.
 
 ## Project layout
 
 | Path | What |
 |---|---|
-| `agent/` | Swift package: code extractor, Messages reader, CLI, and (soon) the agent and native messaging host |
-| `extension/` | Chrome extension (Manifest V3), in progress |
-| `scripts/` | Installer and uninstaller, in progress |
+| `agent/` | Swift package: code extractor, Messages reader, agent (socket server), native messaging host, CLI |
+| `extension/` | Chrome extension (Manifest V3, plain JavaScript, no build step). `test/fields.html` is the field test page |
+| `scripts/` | `install.sh` and `uninstall.sh` |
 | `docs/PLAN.md` | Design, security model and milestones |
 
 ## Roadmap
 
 - [x] Code extractor with tests (global services, Indian banks and UPI, origin-bound codes)
 - [x] Read-only Messages reader (`text` and `attributedBody`)
-- [ ] Background agent (LaunchAgent) with a local socket
-- [ ] Native messaging host
-- [ ] Chrome extension: field detection, fill chip, popup, shortcut
-- [ ] Installer, signing, Brave/Edge/Arc support
+- [x] Background agent (LaunchAgent) with an owner-only Unix socket
+- [x] Native messaging host
+- [x] Chrome extension: field detection, fill chip, popup, shortcut
+- [x] Installer for Chrome, Brave, Edge, Arc, Vivaldi, Chromium
+- [ ] Signed and notarized build (so Full Disk Access survives updates)
+- [ ] Chrome Web Store listing
+- [ ] More message formats (send rewritten examples!)
 - [ ] Later: email codes, Android forwarder, Windows/Linux
 
 ## Contributing

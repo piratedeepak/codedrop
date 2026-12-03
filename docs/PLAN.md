@@ -80,7 +80,7 @@ iPhone SMS ──(Text Message Forwarding)──▶ Messages.app ──▶ ~/Lib
 - `allowed_origins` lists only our extension's ID. The ID is kept stable with a `key` in the
   extension's manifest.
 
-### 2.3 Chrome extension (Manifest V3, TypeScript)
+### 2.3 Chrome extension (Manifest V3)
 - **Permissions:** `nativeMessaging`, `storage`, and a content script on `<all_urls>`. The script
   is needed to spot code fields, but the page never gets a code until you click.
 - **Field detection** (in order):
@@ -134,7 +134,7 @@ iPhone SMS ──(Text Message Forwarding)──▶ Messages.app ──▶ ~/Lib
 
 ## 5. Tech choices
 - **Swift 6** (Xcode command-line tools), SQLite3 C API, FSEvents. No dependencies.
-- **Extension:** TypeScript + esbuild, no framework (small and fast). Tests with Vitest + Playwright
+- **Extension:** plain JavaScript, no framework and no build step, so the code people load unpacked is the code they can read (changed from TypeScript + esbuild in v0.1). Field patterns are checked with `extension/test/fields.html`; Playwright tests later
   (a local test page with OTP fields).
 - **Repo:** `agent/` (Swift package), `extension/`, `scripts/`, `tests/fixtures/` (synthetic SMS,
   sample `chat.db`), `docs/`.

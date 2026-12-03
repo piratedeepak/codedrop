@@ -8,6 +8,14 @@ public struct ChatMessage: Sendable {
     public let sender: String?
     public let date: Date
     public let isFromMe: Bool
+
+    public init(rowID: Int64, text: String?, sender: String?, date: Date, isFromMe: Bool) {
+        self.rowID = rowID
+        self.text = text
+        self.sender = sender
+        self.date = date
+        self.isFromMe = isFromMe
+    }
 }
 
 public enum ChatDatabaseError: Error, CustomStringConvertible {

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeDrop</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>CodeDrop</h1>
+    <label class="switch" title="Stop offering codes on websites">
+      <input type="checkbox" id="paused"> Pause
+    </label>
+  </header>
+  <p id="status" class="status"></p>
+  <div id="help" class="help" hidden></div>
+  <ul id="codes"></ul>
+  <p id="empty" class="empty" hidden>No recent codes. New codes from Messages show up here for 3 minutes.</p>
+  <footer>Codes never leave this Mac. <kbd>⌘⇧Y</kbd> fills the focused field.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

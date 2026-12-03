@@ -19,3 +19,14 @@ jobs:
       - name: Test
         working-directory: agent
         run: swift test
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: |
+          for f in extension/*.js; do node --check "$f"; done
+          python3 -m json.tool extension/manifest.json > /dev/null
+      - name: Shell scripts
+        run: bash -n scripts/install.sh && bash -n scripts/uninstall.sh
