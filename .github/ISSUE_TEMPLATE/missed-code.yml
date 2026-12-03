@@ -1,0 +1,33 @@
+name: Code not detected (or wrong code)
+description: A verification message where CodeDrop found no code, or the wrong one
+labels: [extractor]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't paste the real message.** Rewrite it with fake numbers, names and amounts,
+        keeping the same wording and layout.
+  - type: textarea
+    id: message
+    attributes:
+      label: Rewritten message (fake data only)
+      placeholder: "Dear Customer, 123456 is your OTP for login to NetBanking. -Example Bank"
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Expected code
+      placeholder: "123456"
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What CodeDrop returned
+      placeholder: "no code / 4521"
+  - type: input
+    id: sender
+    attributes:
+      label: Kind of sender (bank, app, country)
+      placeholder: "Indian bank, UPI"

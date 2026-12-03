@@ -1,0 +1,14 @@
+.DS_Store
+# Swift
+agent/.build/
+agent/.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+# Extension
+extension/node_modules/
+extension/dist/
+# Never commit message databases or captured messages
+*.db
+*.db-wal
+*.db-shm
