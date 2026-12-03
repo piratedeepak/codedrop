@@ -9,6 +9,11 @@ runs locally on your Mac, and nothing fills without your click.
 > **Status: early development (v0.1).** All the parts work end to end on a test machine. Expect
 > rough edges, and please report codes it misses. See [the plan](docs/PLAN.md).
 
+<p align="center">
+  <img src="docs/images/chip-before.png" width="420" alt="A Fill 482913 chip under a six-box verification code field">
+  <img src="docs/images/chip-after.png" width="420" alt="The same field with 482913 filled in">
+</p>
+
 ## How it works
 
 ```
