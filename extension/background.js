@@ -16,6 +16,7 @@ const pending = new Map(); // requestId -> resolve
 function connect() {
   if (port) return;
   clearTimeout(retryTimer);
+  chrome.storage.local.set({ lastConnectAttempt: new Date().toISOString() });
   try {
     port = chrome.runtime.connectNative(HOST);
   } catch (e) {
@@ -31,6 +32,7 @@ function connect() {
 
 function onDisconnect(reason) {
   port = null;
+  chrome.storage.local.set({ lastError: { reason: reason || "disconnected", at: new Date().toISOString() } });
   status = { connected: false, canReadMessages: false, agentVersion: null,
              error: reason?.includes("not found") ? "host-not-installed" : (reason || "disconnected") };
   setCodes([]);
@@ -39,6 +41,8 @@ function onDisconnect(reason) {
   // A missing host won't appear on its own; retry slowly. An agent restart is usually quick.
   retryTimer = setTimeout(connect, retryDelay);
   retryDelay = Math.min(retryDelay * 2, 60000);
+  // Timers die when Chrome suspends the service worker; an alarm wakes it up to retry.
+  chrome.alarms.create("reconnect", { delayInMinutes: 0.5 });
 }
 
 function request(message) {
@@ -146,7 +150,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
       case "popupState":
         if (!isPopup(sender)) return null;
-        return { status, paused: await isPaused(), codes: codes.map(publicView) };
+        return { status, paused: await isPaused(), codes: codes.map(publicView),
+                 lastError: (await chrome.storage.local.get("lastError")).lastError ?? null };
       case "setPaused":
         if (!isPopup(sender)) return null;
         await chrome.storage.local.set({ paused: !!message.paused });
@@ -167,6 +172,8 @@ chrome.commands.onCommand.addListener((command) => {
   if (command === "fill-code") notifyActiveTab({ type: "codedrop:fill" });
 });
 
+chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === "reconnect") connect(); });
+chrome.tabs.onActivated.addListener(() => connect());
 chrome.runtime.onStartup.addListener(connect);
 chrome.runtime.onInstalled.addListener(connect);
 connect();

@@ -24,6 +24,11 @@ function render(state) {
     : paused ? "Paused: codes aren't offered on websites" : "Watching Messages for codes";
   $("help").hidden = !problem;
   $("help").innerHTML = problem ? HELP[problem] : "";
+  if (problem && state.lastError) {
+    const detail = Object.assign(document.createElement("div"), { className: "meta",
+      textContent: `Details: ${state.lastError.reason} (${new Date(state.lastError.at).toLocaleTimeString()})` });
+    $("help").append(detail);
+  }
 
   const list = $("codes");
   list.replaceChildren();
